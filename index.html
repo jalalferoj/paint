@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MS Paint Clone</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #20b2aa;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .paint-container {
+      position: absolute;
+      background-color: #e0e0e0;
+      border: 2px solid white;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      width: 1000px; /* Increased width */
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .title-bar {
+      background-color: #000080;
+      color: white;
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+    }
+
+    .window-buttons {
+      display: flex;
+      gap: 4px;
+    }
+
+    .window-button {
+      height: 20px;
+      width: 20px;
+      padding: 0;
+      min-width: 0;
+      background-color: transparent;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .window-button:hover {
+      background-color: #0000a0;
+    }
+
+    .menu-bar {
+      background-color: #d3d3d3;
+      padding: 4px 8px;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .menu-item {
+      margin-right: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+      position: relative;
+    }
+
+    .menu-item:hover {
+      background-color: #000080;
+      color: white;
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      background-color: #d3d3d3;
+      min-width: 160px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      border: 1px solid #808080;
+    }
+
+    .menu-item:hover .dropdown {
+      display: block;
+    }
+
+    .dropdown-item {
+      padding: 8px 12px;
+      display: block;
+      color: black;
+    }
+
+    .dropdown-item:hover {
+      background-color: #000080;
+      color: white;
+    }
+
+    .dropdown-divider {
+      border-top: 1px solid #808080;
+      margin: 4px 0;
+    }
+
+    .toolbar {
+      display: flex;
+    }
+
+    .tools {
+      width: 32px;
+      background-color: #d3d3d3;
+      padding: 2px;
+      border-right: 1px solid #a0a0a0;
+    }
+
+    .tool-button {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      min-width: 0;
+      margin-bottom: 2px;
+      background-color: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .tool-button.active {
+      background-color: #d3d3d3;
+      border: 1px solid #a0a0a0;
+      box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .canvas-container {
+      flex-grow: 1;
+      overflow: auto;
+      border: 1px solid #a0a0a0;
+      width: 924px; /* Increased width */
+      height: 600px; /* Increased height */
+    }
+
+    canvas {
+      background-color: white;
+    }
+
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background-color: #d3d3d3;
+      padding: 4px;
+      border-top: 1px solid #a0a0a0;
+    }
+
+    .color-button {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      min-width: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-button.active {
+      border: 1px solid #303030;
+    }
+
+    .status-bar {
+      background-color: #d3d3d3;
+      padding: 4px 8px;
+      font-size: 14px;
+      border-top: 1px solid #a0a0a0;
+    }
+  </style>
+</head>
+<body>
+  <div class="paint-container" id="paintContainer">
+    <div class="title-bar" id="titleBar">
+      <span>untitled - Paint</span>
+      <div class="window-buttons">
+        <button class="window-button">_</button>
+        <button class="window-button">□</button>
+        <button class="window-button">×</button>
+      </div>
+    </div>
+    <div class="menu-bar">
+      <span class="menu-item">File
+        <div class="dropdown">
+          <div class="dropdown-item">New</div>
+          <div class="dropdown-item">Open...</div>
+          <div class="dropdown-item">Save</div>
+          <div class="dropdown-item">Save As...</div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-item">Print...</div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-item">Exit</div>
+        </div>
+      </span>
+      <span class="menu-item">Edit
+        <div class="dropdown">
+          <div class="dropdown-item">Undo</div>
+          <div class="dropdown-item">Repeat</div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-item">Cut</div>
+          <div class="dropdown-item">Copy</div>
+          <div class="dropdown-item">Paste</div>
+          <div class="dropdown-item">Clear Selection</div>
+          <div class="dropdown-item">Select All</div>
+        </div>
+      </span>
+      <span class="menu-item">View
+        <div class="dropdown">
+          <div class="dropdown-item">Tool Box</div>
+          <div class="dropdown-item">Color Box</div>
+          <div class="dropdown-item">Status Bar</div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-item">Zoom</div>
+          <div class="dropdown-item">View Bitmap</div>
+        </div>
+      </span>
+      <span class="menu-item">Image
+        <div class="dropdown">
+          <div class="dropdown-item">Flip/Rotate...</div>
+          <div class="dropdown-item">Stretch/Skew...</div>
+          <div class="dropdown-item">Invert Colors</div>
+          <div class="dropdown-item">Attributes...</div>
+          <div class="dropdown-item">Clear Image</div>
+        </div>
+      </span>
+      <span class="menu-item">Options
+        <div class="dropdown">
+          <div class="dropdown-item">Draw Opaque</div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-item">Save Settings on Exit</div>
+        </div>
+      </span>
+      <span class="menu-item">Help
+        <div class="dropdown">
+          <div class="dropdown-item">Help Topics</div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-item">About Paint</div>
+        </div>
+      </span>
+    </div>
+    <div class="toolbar">
+      <div class="tools">
+        <button class="tool-button active" id="brushTool">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+            <path d="M18 12l-8-8-6 6c-2 2-2 5 0 7s5 2 7 0l7-7" />
+            <path d="M17 7l3 3" />
+          </svg>
+        </button>
+        <button class="tool-button" id="eraserTool">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+            <path d="M20 20H7L3 16C2 15 2 13 3 12L13 2L22 11L20 20Z" />
+            <path d="M17 17L7 7" />
+          </svg>
+        </button>
+      </div>
+      <div class="canvas-container">
+        <canvas id="canvas" width="2000" height="2000"></canvas>
+      </div>
+    </div>
+    <div class="color-palette" id="colorPalette">
+      <!-- Color buttons will be added by JavaScript -->
+    </div>
+    <div class="status-bar">
+      For Help, click Help Topics on the Help Menu.
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Canvas setup
+      const canvas = document.getElementById('canvas');
+      const context = canvas.getContext('2d');
+      
+      // Fill canvas with white background
+      context.fillStyle = '#FFFFFF';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Drawing state
+      let isDrawing = false;
+      let currentColor = '#000000';
+      let currentTool = 'brush';
+      
+      // Window dragging
+      const paintContainer = document.getElementById('paintContainer');
+      const titleBar = document.getElementById('titleBar');
+      let isDragging = false;
+      let dragOffset = { x: 0, y: 0 };
+      
+      // Color palette
+      const colors = [
+        '#000000', '#808080', '#800000', '#808000', '#008000', '#008080', '#000080', '#800080', '#808040', '#004040', '#0080FF', '#004080', '#8000FF', '#804000',
+        '#FFFFFF', '#C0C0C0', '#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FFFF80', '#00FF80', '#80FFFF', '#8080FF', '#FF0080', '#FF8040'
+      ];
+      
+      // Create color buttons
+      const colorPalette = document.getElementById('colorPalette');
+      colors.forEach(color => {
+        const colorButton = document.createElement('button');
+        colorButton.className = 'color-button';
+        colorButton.style.backgroundColor = color;
+        if (color === currentColor) {
+          colorButton.classList.add('active');
+        }
+        colorButton.addEventListener('click', () => {
+          document.querySelectorAll('.color-button').forEach(btn => btn.classList.remove('active'));
+          colorButton.classList.add('active');
+          currentColor = color;
+        });
+        colorPalette.appendChild(colorButton);
+      });
+      
+      // Menu functionality
+      document.querySelectorAll('.dropdown-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+          const action = e.target.textContent;
+          switch(action) {
+            case 'Clear Image':
+              context.fillStyle = '#FFFFFF';
+              context.fillRect(0, 0, canvas.width, canvas.height);
+              break;
+            case 'About Paint':
+              alert('MS Paint Clone\nCreated with HTML, CSS, and JavaScript');
+              break;
+            case 'Help Topics':
+              alert('Help Topics:\n- Use the brush tool to draw\n- Use the eraser tool to erase\n- Select colors from the palette below');
+              break;
+            case 'Exit':
+              if(confirm('Do you want to save changes?')) {
+                // Save functionality would go here
+                window.close();
+              }
+              break;
+          }
+        });
+      });
+      
+      // Tool selection
+      const brushTool = document.getElementById('brushTool');
+      const eraserTool = document.getElementById('eraserTool');
+      
+      brushTool.addEventListener('click', () => {
+        currentTool = 'brush';
+        brushTool.classList.add('active');
+        eraserTool.classList.remove('active');
+      });
+      
+      eraserTool.addEventListener('click', () => {
+        currentTool = 'eraser';
+        eraserTool.classList.add('active');
+        brushTool.classList.remove('active');
+      });
+      
+      // Drawing functions
+      function startDrawing(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        context.beginPath();
+        context.moveTo(x, y);
+        isDrawing = true;
+      }
+      
+      function draw(e) {
+        if (!isDrawing) return;
+        
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        context.lineTo(x, y);
+        context.strokeStyle = currentTool === 'eraser' ? '#FFFFFF' : currentColor;
+        context.lineWidth = currentTool === 'eraser' ? 20 : 2;
+        context.lineCap = 'round';
+        context.stroke();
+      }
+      
+      function stopDrawing() {
+        isDrawing = false;
+      }
+      
+      // Window dragging functions
+      function startDragging(e) {
+        isDragging = true;
+        const rect = paintContainer.getBoundingClientRect();
+        dragOffset = {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+      
+      function onDrag(e) {
+        if (isDragging) {
+          const left = e.clientX - dragOffset.x;
+          const top = e.clientY - dragOffset.y;
+          paintContainer.style.left = `${left}px`;
+          paintContainer.style.top = `${top}px`;
+          paintContainer.style.transform = 'none';
+        }
+      }
+      
+      function stopDragging() {
+        isDragging = false;
+      }
+      
+      // Event listeners
+      canvas.addEventListener('mousedown', startDrawing);
+      canvas.addEventListener('mousemove', draw);
+      canvas.addEventListener('mouseup', stopDrawing);
+      canvas.addEventListener('mouseout', stopDrawing);
+      
+      titleBar.addEventListener('mousedown', startDragging);
+      document.addEventListener('mousemove', onDrag);
+      document.addEventListener('mouseup', stopDragging);
+
+      // Window buttons functionality
+      const windowButtons = document.querySelectorAll('.window-button');
+      windowButtons[2].addEventListener('click', () => {
+        if(confirm('Do you want to close Paint?')) {
+          paintContainer.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
